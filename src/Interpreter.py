@@ -2,16 +2,17 @@
 
 import sys
 
-from expr import Binary, Grouping, Literal, Unary
-from stmt import Expression, Print
+from environment import Environment
+from expr import Assign, Binary, Grouping, Literal, Unary, Variable
+from olympus_error import OlympusRuntimeError
+from stmt import Block, Expression, Print, Var
 from token_type import TokenType
 
 
-class OlympusRuntimeError(Exception):
-    pass
-
-
 class Interpreter:
+    def __init__(self):
+        self.environment = Environment()
+
     def interpret(self, statements):
         try:
             for statement in statements:
@@ -32,7 +33,32 @@ class Interpreter:
             self.evaluate(statement.expression)
             return
 
+        if isinstance(statement, Var):
+            value = None
+            if statement.initializer is not None:
+                value = self.evaluate(statement.initializer)
+
+            self.environment.define(statement.name, value)
+            return
+
+        if isinstance(statement, Block):
+            self.execute_block(
+                statement.statements, Environment(self.environment)
+            )
+            return
+
         raise OlympusRuntimeError("Unknown statement.")
+
+    def execute_block(self, statements, environment):
+        previous = self.environment
+
+        try:
+            self.environment = environment
+
+            for statement in statements:
+                self.execute(statement)
+        finally:
+            self.environment = previous
 
     def evaluate(self, expression):
         if isinstance(expression, Literal):
@@ -40,6 +66,14 @@ class Interpreter:
 
         if isinstance(expression, Grouping):
             return self.evaluate(expression.expression)
+
+        if isinstance(expression, Variable):
+            return self.environment.get(expression.name)
+
+        if isinstance(expression, Assign):
+            value = self.evaluate(expression.value)
+            self.environment.assign(expression.name, value)
+            return value
 
         if isinstance(expression, Unary):
             right = self.evaluate(expression.right)

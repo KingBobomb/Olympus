@@ -1,0 +1,5 @@
+{
+  forge inner = "only in the block";
+  proclaim inner;
+}
+proclaim inner;

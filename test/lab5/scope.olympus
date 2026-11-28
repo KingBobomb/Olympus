@@ -1,0 +1,19 @@
+forge a = "global a";
+forge b = "global b";
+forge c = "global c";
+{
+  forge a = "outer a";
+  forge b = "outer b";
+  {
+    forge a = "inner a";
+    proclaim a;
+    proclaim b;
+    proclaim c;
+  }
+  proclaim a;
+  proclaim b;
+  proclaim c;
+}
+proclaim a;
+proclaim b;
+proclaim c;

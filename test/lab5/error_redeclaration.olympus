@@ -1,0 +1,4 @@
+forge a = 1;
+proclaim a;
+forge a = 2;
+proclaim a;

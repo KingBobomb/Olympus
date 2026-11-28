@@ -1,6 +1,6 @@
 # // --- start AI code ---
-from expr import Binary, Grouping, Literal, Unary
-from stmt import Expression, Print
+from expr import Assign, Binary, Grouping, Literal, Unary, Variable
+from stmt import Block, Expression, Print, Var
 from token_type import TokenType
 
 
@@ -75,17 +75,52 @@ class Parser:
 
     def declaration(self):
         try:
+            if self.match(TokenType.FORGE):
+                return self.var_declaration()
+
             return self.statement()
         except ParseError as error:
             self.errors.append(error)
             self.synchronize()
             return None
 
+    def var_declaration(self):
+        name = self.consume(
+            TokenType.IDENTIFIER, "Expected variable name after 'forge'."
+        )
+
+        initializer = None
+        if self.match(TokenType.EQUAL):
+            initializer = self.expression()
+
+        self.consume(
+            TokenType.SEMICOLON, "Expected ';' after variable declaration."
+        )
+        return Var(name, initializer)
+
     def statement(self):
         if self.match(TokenType.PROCLAIM):
             return self.print_statement()
 
+        if self.match(TokenType.LEFT_BRACE):
+            return Block(self.block())
+
+        if self.check(TokenType.RIGHT_BRACE):
+            raise self.error(self.peek(), "Unmatched '}'.")
+
         return self.expression_statement()
+
+    def block(self):
+        statements = []
+
+        while not self.check(TokenType.RIGHT_BRACE) and not self.is_at_end():
+            statement = self.declaration()
+
+            if statement is not None:
+                statements.append(statement)
+
+        self.consume(TokenType.RIGHT_BRACE, "Expected '}' after block.")
+        return statements
 
     def print_statement(self):
         value = self.expression()
@@ -117,7 +152,23 @@ class Parser:
             self.advance()
 
     def expression(self):
-        return self.equality()
+        return self.assignment()
+
+    def assignment(self):
+        expression = self.equality()
+
+        if self.match(TokenType.EQUAL):
+            equals = self.previous()
+            value = self.assignment()
+
+            if isinstance(expression, Variable):
+                return Assign(expression.name, value)
+
+            self.errors.append(
+                self.error(equals, "Invalid assignment target.")
+            )
+
+        return expression
 
     def equality(self):
         expression = self.comparison()
@@ -184,6 +235,9 @@ class Parser:
 
         if self.match(TokenType.NUMBER, TokenType.STRING):
             return Literal(self.previous().literal)
+
+        if self.match(TokenType.IDENTIFIER):
+            return Variable(self.previous())
 
         if self.match(TokenType.LEFT_PAREN):
             expression = self.expression()

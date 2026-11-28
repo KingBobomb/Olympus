@@ -1,0 +1,6 @@
+forge a = "outside";
+{
+  forge a = "inside";
+  proclaim a;
+}
+proclaim a;

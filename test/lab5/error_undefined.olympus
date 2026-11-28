@@ -1,0 +1,3 @@
+proclaim "before";
+proclaim missing;
+proclaim "after";

@@ -38,6 +38,8 @@ class TokenType(Enum):
     CYCLE = auto()
     TRUE = auto()
     FALSE = auto()
+    # // --- start AI code ---
     VOID = auto()
+    # // --- end AI code ---
 
     EOF = auto()

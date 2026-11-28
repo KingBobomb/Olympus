@@ -8,6 +8,9 @@ from scanner import Scanner
 
 
 class Olympus:
+    def __init__(self):
+        self.interpreter = Interpreter()
+
     def run(self, source):
         scanner = Scanner(source)
         tokens = scanner.scan_tokens()
@@ -34,7 +37,7 @@ class Olympus:
             return False
 
         try:
-            return Interpreter().interpret(statements)
+            return self.interpreter.interpret(statements)
         except RecursionError:
             print(
                 "Error: Expression nesting is too deep.",

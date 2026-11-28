@@ -1,0 +1,28 @@
+// Declaration and access
+forge power = 100;
+proclaim power;
+
+// Assignment
+power = power + 50;
+proclaim power;
+
+// Missing initializer
+forge empty;
+proclaim empty;
+empty = "now set";
+proclaim empty;
+
+// Assignment is an expression
+forge x;
+forge y;
+x = y = 7;
+proclaim x;
+proclaim y;
+proclaim x = 3;
+
+// Assigning to an outer variable from inside a block
+forge count = 1;
+{
+  count = count + 1;
+}
+proclaim count;

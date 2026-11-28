@@ -1,7 +1,7 @@
 # // --- start AI code ---
 import json
 
-from expr import Binary, Grouping, Literal, Unary
+from expr import Assign, Binary, Grouping, Literal, Unary, Variable
 
 
 class AstPrinter:
@@ -29,6 +29,14 @@ class AstPrinter:
 
         if isinstance(expression, Grouping):
             return self.parenthesize("group", expression.expression)
+
+        if isinstance(expression, Variable):
+            return expression.name.lexeme
+
+        if isinstance(expression, Assign):
+            return self.parenthesize(
+                "= " + expression.name.lexeme, expression.value
+            )
 
         raise TypeError("Unknown expression type.")
 
