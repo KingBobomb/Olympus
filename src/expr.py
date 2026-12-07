@@ -37,4 +37,11 @@ class Assign(Expr):
         self.name = name
         self.value = value
 
+
+class Logical(Expr):
+    def __init__(self, left, operator, right):
+        self.left = left
+        self.operator = operator
+        self.right = right
+
 # // --- end AI code ---

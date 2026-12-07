@@ -1,0 +1,21 @@
+// fate (if) with otherwise (else)
+forge power = 100;
+fate (power > 50) proclaim "strong";
+otherwise proclaim "weak";
+
+fate (power < 50) {
+  proclaim "this does not print";
+} otherwise {
+  proclaim "otherwise ran";
+}
+
+// fate without otherwise
+fate (power == 100) proclaim "exactly 100";
+
+// cycle (while)
+forge count = 3;
+cycle (count > 0) {
+  proclaim count;
+  count = count - 1;
+}
+proclaim "liftoff";

@@ -1,7 +1,7 @@
 # // --- start AI code ---
 import json
 
-from expr import Assign, Binary, Grouping, Literal, Unary, Variable
+from expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
 
 
 class AstPrinter:
@@ -20,7 +20,7 @@ class AstPrinter:
                 expression.operator.lexeme, expression.right
             )
 
-        if isinstance(expression, Binary):
+        if isinstance(expression, (Binary, Logical)):
             return self.parenthesize(
                 expression.operator.lexeme,
                 expression.left,

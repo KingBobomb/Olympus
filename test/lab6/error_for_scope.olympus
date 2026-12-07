@@ -1,0 +1,2 @@
+labor (forge i = 0; i < 2; i = i + 1) proclaim i;
+proclaim i;

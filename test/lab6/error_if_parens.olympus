@@ -1,0 +1,4 @@
+fate true) proclaim 1;
+fate (true proclaim 2;
+cycle false) proclaim 3;
+cycle (false proclaim 4;

@@ -1,0 +1,3 @@
+labor forge i = 0; i < 3; i = i + 1) proclaim i;
+labor (forge i = 0; i < 3; i = i + 1 proclaim i;
+labor (forge i = 0; i < 3) proclaim i;

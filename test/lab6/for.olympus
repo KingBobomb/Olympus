@@ -1,0 +1,25 @@
+// Count from 0 to 4
+labor (forge i = 0; i < 5; i = i + 1) {
+  proclaim i;
+}
+
+// Add up 1 to 10
+forge total = 0;
+labor (forge n = 1; n <= 10; n = n + 1) total = total + n;
+proclaim total;
+
+// First 8 Fibonacci numbers
+forge a = 0;
+forge temp;
+labor (forge b = 1; a < 20; b = temp + b) {
+  proclaim a;
+  temp = a;
+  a = b;
+}
+
+// Leaving out the first and last parts
+forge k = 3;
+labor (; k > 0;) {
+  proclaim k;
+  k = k - 1;
+}

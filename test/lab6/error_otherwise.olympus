@@ -1,0 +1,3 @@
+proclaim "start";
+otherwise proclaim 1;
+fate (true) proclaim 2; otherwise proclaim 3; otherwise proclaim 4;

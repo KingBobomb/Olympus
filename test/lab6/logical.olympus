@@ -1,0 +1,17 @@
+forge age = 25;
+forge hero = true;
+
+// allied (and) and either (or) together
+fate (age > 18 allied hero either age > 65) proclaim "can join the quest";
+
+// They return one of their values
+proclaim void either "Zeus";
+proclaim "Hera" allied "Athena";
+proclaim false allied "never checked";
+
+// Short circuit: the right side is skipped
+forge called = false;
+false allied (called = true);
+proclaim called;
+true either (called = true);
+proclaim called;

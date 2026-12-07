@@ -40,6 +40,9 @@ class TokenType(Enum):
     FALSE = auto()
     # // --- start AI code ---
     VOID = auto()
+    LABOR = auto()
+    ALLIED = auto()
+    EITHER = auto()
     # // --- end AI code ---
 
     EOF = auto()

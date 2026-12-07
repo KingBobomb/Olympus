@@ -1,0 +1,5 @@
+// The otherwise belongs to the closest fate
+fate (true) fate (false) proclaim "inner fate"; otherwise proclaim "inner otherwise";
+
+fate (false) fate (true) proclaim "inner fate"; otherwise proclaim "inner otherwise";
+proclaim "done";

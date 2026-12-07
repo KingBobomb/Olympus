@@ -68,6 +68,9 @@ class Scanner:
             "true": TokenType.TRUE,
             "false": TokenType.FALSE,
             "void": TokenType.VOID,
+            "labor": TokenType.LABOR,
+            "allied": TokenType.ALLIED,
+            "either": TokenType.EITHER,
         }
 
         text = self.source[self.start:self.current]

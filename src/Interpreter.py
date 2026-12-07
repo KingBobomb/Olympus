@@ -3,9 +3,9 @@
 import sys
 
 from environment import Environment
-from expr import Assign, Binary, Grouping, Literal, Unary, Variable
+from expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
 from olympus_error import OlympusRuntimeError
-from stmt import Block, Expression, Print, Var
+from stmt import Block, Expression, If, Print, Var, While
 from token_type import TokenType
 
 
@@ -41,6 +41,18 @@ class Interpreter:
             self.environment.define(statement.name, value)
             return
 
+        if isinstance(statement, If):
+            if self.is_truthy(self.evaluate(statement.condition)):
+                self.execute(statement.then_branch)
+            elif statement.else_branch is not None:
+                self.execute(statement.else_branch)
+            return
+
+        if isinstance(statement, While):
+            while self.is_truthy(self.evaluate(statement.condition)):
+                self.execute(statement.body)
+            return
+
         if isinstance(statement, Block):
             self.execute_block(
                 statement.statements, Environment(self.environment)
@@ -66,6 +78,17 @@ class Interpreter:
 
         if isinstance(expression, Grouping):
             return self.evaluate(expression.expression)
+
+        if isinstance(expression, Logical):
+            left = self.evaluate(expression.left)
+
+            if expression.operator.token_type == TokenType.EITHER:
+                if self.is_truthy(left):
+                    return left
+            elif not self.is_truthy(left):
+                return left
+
+            return self.evaluate(expression.right)
 
         if isinstance(expression, Variable):
             return self.environment.get(expression.name)

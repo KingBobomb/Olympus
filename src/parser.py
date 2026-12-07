@@ -1,6 +1,6 @@
 # // --- start AI code ---
-from expr import Assign, Binary, Grouping, Literal, Unary, Variable
-from stmt import Block, Expression, Print, Var
+from expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
+from stmt import Block, Expression, If, Print, Var, While
 from token_type import TokenType
 
 
@@ -99,6 +99,15 @@ class Parser:
         return Var(name, initializer)
 
     def statement(self):
+        if self.match(TokenType.FATE):
+            return self.if_statement()
+
+        if self.match(TokenType.CYCLE):
+            return self.while_statement()
+
+        if self.match(TokenType.LABOR):
+            return self.for_statement()
+
         if self.match(TokenType.PROCLAIM):
             return self.print_statement()
 
@@ -108,7 +117,85 @@ class Parser:
         if self.check(TokenType.RIGHT_BRACE):
             raise self.error(self.peek(), "Unmatched '}'.")
 
+        if self.check(TokenType.OTHERWISE):
+            raise self.error(
+                self.peek(), "Found 'otherwise' without a 'fate' before it."
+            )
+
         return self.expression_statement()
+
+    def body_statement(self, keyword):
+        if self.check(TokenType.FORGE):
+            raise self.error(
+                self.peek(),
+                f"A variable declaration can't be the body of '{keyword}'. "
+                "Put it inside { }.",
+            )
+
+        return self.statement()
+
+    def if_statement(self):
+        self.consume(TokenType.LEFT_PAREN, "Expected '(' after 'fate'.")
+        condition = self.expression()
+        self.consume(
+            TokenType.RIGHT_PAREN, "Expected ')' after fate condition."
+        )
+
+        then_branch = self.body_statement("fate")
+        else_branch = None
+
+        if self.match(TokenType.OTHERWISE):
+            else_branch = self.body_statement("otherwise")
+
+        return If(condition, then_branch, else_branch)
+
+    def while_statement(self):
+        self.consume(TokenType.LEFT_PAREN, "Expected '(' after 'cycle'.")
+        condition = self.expression()
+        self.consume(
+            TokenType.RIGHT_PAREN, "Expected ')' after cycle condition."
+        )
+
+        body = self.body_statement("cycle")
+        return While(condition, body)
+
+    def for_statement(self):
+        self.consume(TokenType.LEFT_PAREN, "Expected '(' after 'labor'.")
+
+        if self.match(TokenType.SEMICOLON):
+            initializer = None
+        elif self.match(TokenType.FORGE):
+            initializer = self.var_declaration()
+        else:
+            initializer = self.expression_statement()
+
+        condition = None
+        if not self.check(TokenType.SEMICOLON):
+            condition = self.expression()
+        self.consume(
+            TokenType.SEMICOLON, "Expected ';' after labor condition."
+        )
+
+        increment = None
+        if not self.check(TokenType.RIGHT_PAREN):
+            increment = self.expression()
+        self.consume(
+            TokenType.RIGHT_PAREN, "Expected ')' after labor clauses."
+        )
+
+        body = self.body_statement("labor")
+
+        if increment is not None:
+            body = Block([body, Expression(increment)])
+
+        if condition is None:
+            condition = Literal(True)
+        body = While(condition, body)
+
+        if initializer is not None:
+            body = Block([initializer, body])
+
+        return body
 
     def block(self):
         statements = []
@@ -146,6 +233,7 @@ class Parser:
                 TokenType.PROCLAIM,
                 TokenType.FATE,
                 TokenType.CYCLE,
+                TokenType.LABOR,
             ):
                 return
 
@@ -155,7 +243,7 @@ class Parser:
         return self.assignment()
 
     def assignment(self):
-        expression = self.equality()
+        expression = self.or_expression()
 
         if self.match(TokenType.EQUAL):
             equals = self.previous()
@@ -167,6 +255,26 @@ class Parser:
             self.errors.append(
                 self.error(equals, "Invalid assignment target.")
             )
+
+        return expression
+
+    def or_expression(self):
+        expression = self.and_expression()
+
+        while self.match(TokenType.EITHER):
+            operator = self.previous()
+            right = self.and_expression()
+            expression = Logical(expression, operator, right)
+
+        return expression
+
+    def and_expression(self):
+        expression = self.equality()
+
+        while self.match(TokenType.ALLIED):
+            operator = self.previous()
+            right = self.equality()
+            expression = Logical(expression, operator, right)
 
         return expression
 
