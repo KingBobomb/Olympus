@@ -1,0 +1,4 @@
+offer 5;
+ritual f(a, a) { offer a; }
+ritual (a) { }
+ritual g(a) offer a;

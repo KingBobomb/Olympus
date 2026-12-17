@@ -1,0 +1,44 @@
+// Prime number checker in Olympus
+
+// isPrime offers true if n is prime, false if not.
+// It only tries divisors up to the square root of n.
+ritual isPrime(n) {
+  fate (n < 2) offer false;
+
+  labor (forge d = 2; d * d <= n; d = d + 1) {
+    fate (n % d == 0) offer false;
+  }
+
+  offer true;
+}
+
+// checkPrime makes sure the input is a whole number of 1 or more,
+// then prints whether it is prime.
+ritual checkPrime(n) {
+  fate (essence(n) != "number") {
+    proclaim "Error: expected a number but got a " + essence(n) + ".";
+    offer;
+  }
+
+  fate (n % 1 != 0) {
+    proclaim "Error: " + n + " is not a whole number.";
+    offer;
+  }
+
+  fate (n < 1) {
+    proclaim "Error: " + n + " must be 1 or more.";
+    offer;
+  }
+
+  fate (isPrime(n)) proclaim n + " is a prime number.";
+  otherwise proclaim n + " is not a prime number.";
+}
+
+checkPrime(2);
+checkPrime(1021);
+checkPrime(1023);
+checkPrime(9);
+checkPrime(3.14);
+checkPrime(0);
+checkPrime(-3);
+checkPrime("42");

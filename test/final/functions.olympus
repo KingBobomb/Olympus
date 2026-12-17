@@ -1,0 +1,37 @@
+// Declaring and calling a ritual
+ritual greet(name) {
+  proclaim "Hail,";
+  proclaim name;
+}
+greet("Zeus");
+
+// offer sends a value back
+ritual add(a, b) {
+  offer a + b;
+}
+proclaim add(2, 3);
+
+// No offer gives back void
+ritual quiet() {}
+proclaim quiet();
+
+// A ritual can call itself (recursion)
+ritual fib(n) {
+  fate (n < 2) offer n;
+  offer fib(n - 1) + fib(n - 2);
+}
+labor (forge i = 0; i < 8; i = i + 1) proclaim fib(i);
+
+// Rituals remember where they were made (closures)
+ritual makeCounter() {
+  forge count = 0;
+  ritual next() {
+    count = count + 1;
+    offer count;
+  }
+  offer next;
+}
+forge counter = makeCounter();
+proclaim counter();
+proclaim counter();
+proclaim counter;

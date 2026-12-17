@@ -26,7 +26,7 @@ class Olympus:
             statements = parser.parse()
         except RecursionError:
             print(
-                "Error: Expression nesting is too deep.",
+                "Error: Too much nesting or recursion.",
                 file=sys.stderr,
             )
             return False
@@ -40,7 +40,7 @@ class Olympus:
             return self.interpreter.interpret(statements)
         except RecursionError:
             print(
-                "Error: Expression nesting is too deep.",
+                "Error: Too much nesting or recursion.",
                 file=sys.stderr,
             )
             return False
@@ -67,6 +67,7 @@ class Olympus:
             self.run(source)
 
 def main():
+    sys.setrecursionlimit(20000)
     olympus = Olympus()
 
     if len(sys.argv) > 2:

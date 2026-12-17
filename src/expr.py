@@ -44,4 +44,11 @@ class Logical(Expr):
         self.operator = operator
         self.right = right
 
+
+class Call(Expr):
+    def __init__(self, callee, paren, arguments):
+        self.callee = callee
+        self.paren = paren
+        self.arguments = arguments
+
 # // --- end AI code ---

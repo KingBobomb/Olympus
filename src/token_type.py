@@ -43,6 +43,9 @@ class TokenType(Enum):
     LABOR = auto()
     ALLIED = auto()
     EITHER = auto()
+    RITUAL = auto()
+    OFFER = auto()
+    PERCENT = auto()
     # // --- end AI code ---
 
     EOF = auto()

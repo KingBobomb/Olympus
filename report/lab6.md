@@ -150,7 +150,7 @@ Output:
 Perseus
 ```
 
-## else
+## dangling else
 
 When there are two fates and one otherwise, it is not clear which
 fate the otherwise goes with. In Olympus the otherwise always goes

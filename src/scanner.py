@@ -71,6 +71,8 @@ class Scanner:
             "labor": TokenType.LABOR,
             "allied": TokenType.ALLIED,
             "either": TokenType.EITHER,
+            "ritual": TokenType.RITUAL,
+            "offer": TokenType.OFFER,
         }
 
         text = self.source[self.start:self.current]
@@ -129,6 +131,7 @@ class Scanner:
             "+": TokenType.PLUS,
             "-": TokenType.MINUS,
             "*": TokenType.STAR,
+            "%": TokenType.PERCENT,
         }
 
         if character in single_char_tokens:

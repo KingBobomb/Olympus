@@ -1,0 +1,2 @@
+ritual add(a, b) { offer a + b; }
+add(1);

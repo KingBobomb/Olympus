@@ -1,7 +1,9 @@
 # // --- start AI code ---
 import json
 
-from expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
+from expr import (
+    Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable,
+)
 
 
 class AstPrinter:
@@ -29,6 +31,12 @@ class AstPrinter:
 
         if isinstance(expression, Grouping):
             return self.parenthesize("group", expression.expression)
+
+        if isinstance(expression, Call):
+            return self.parenthesize(
+                "call " + self.print(expression.callee),
+                *expression.arguments,
+            )
 
         if isinstance(expression, Variable):
             return expression.name.lexeme

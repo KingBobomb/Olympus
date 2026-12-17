@@ -1,6 +1,10 @@
 # // --- start AI code ---
-from expr import Assign, Binary, Grouping, Literal, Logical, Unary, Variable
-from stmt import Block, Expression, If, Print, Var, While
+from expr import (
+    Assign, Binary, Call, Grouping, Literal, Logical, Unary, Variable,
+)
+from stmt import (
+    Block, Expression, Function, If, Print, Return, Var, While,
+)
 from token_type import TokenType
 
 
@@ -13,6 +17,7 @@ class Parser:
         self.tokens = tokens
         self.current = 0
         self.errors = []
+        self.function_depth = 0
 
     def peek(self):
         return self.tokens[self.current]
@@ -75,6 +80,9 @@ class Parser:
 
     def declaration(self):
         try:
+            if self.match(TokenType.RITUAL):
+                return self.function_declaration()
+
             if self.match(TokenType.FORGE):
                 return self.var_declaration()
 
@@ -83,6 +91,46 @@ class Parser:
             self.errors.append(error)
             self.synchronize()
             return None
+
+    def function_declaration(self):
+        name = self.consume(
+            TokenType.IDENTIFIER, "Expected ritual name after 'ritual'."
+        )
+        self.consume(
+            TokenType.LEFT_PAREN, "Expected '(' after ritual name."
+        )
+
+        params = []
+        if not self.check(TokenType.RIGHT_PAREN):
+            while True:
+                param = self.consume(
+                    TokenType.IDENTIFIER, "Expected parameter name."
+                )
+
+                if any(p.lexeme == param.lexeme for p in params):
+                    self.errors.append(
+                        self.error(param, "Duplicate parameter name.")
+                    )
+
+                params.append(param)
+
+                if not self.match(TokenType.COMMA):
+                    break
+
+        self.consume(
+            TokenType.RIGHT_PAREN, "Expected ')' after parameters."
+        )
+        self.consume(
+            TokenType.LEFT_BRACE, "Expected '{' before ritual body."
+        )
+
+        self.function_depth += 1
+        try:
+            body = self.block()
+        finally:
+            self.function_depth -= 1
+
+        return Function(name, params, body)
 
     def var_declaration(self):
         name = self.consume(
@@ -110,6 +158,9 @@ class Parser:
 
         if self.match(TokenType.PROCLAIM):
             return self.print_statement()
+
+        if self.match(TokenType.OFFER):
+            return self.return_statement()
 
         if self.match(TokenType.LEFT_BRACE):
             return Block(self.block())
@@ -209,6 +260,19 @@ class Parser:
         self.consume(TokenType.RIGHT_BRACE, "Expected '}' after block.")
         return statements
 
+    def return_statement(self):
+        keyword = self.previous()
+
+        if self.function_depth == 0:
+            raise self.error(keyword, "Can't use 'offer' outside a ritual.")
+
+        value = None
+        if not self.check(TokenType.SEMICOLON):
+            value = self.expression()
+
+        self.consume(TokenType.SEMICOLON, "Expected ';' after offer value.")
+        return Return(keyword, value)
+
     def print_statement(self):
         value = self.expression()
         self.consume(TokenType.SEMICOLON, "Expected ';' after value.")
@@ -234,6 +298,8 @@ class Parser:
                 TokenType.FATE,
                 TokenType.CYCLE,
                 TokenType.LABOR,
+                TokenType.RITUAL,
+                TokenType.OFFER,
             ):
                 return
 
@@ -316,7 +382,9 @@ class Parser:
     def factor(self):
         expression = self.unary()
 
-        while self.match(TokenType.SLASH, TokenType.STAR):
+        while self.match(
+            TokenType.SLASH, TokenType.STAR, TokenType.PERCENT
+        ):
             operator = self.previous()
             right = self.unary()
             expression = Binary(expression, operator, right)
@@ -329,7 +397,30 @@ class Parser:
             right = self.unary()
             return Unary(operator, right)
 
-        return self.primary()
+        return self.call()
+
+    def call(self):
+        expression = self.primary()
+
+        while self.match(TokenType.LEFT_PAREN):
+            expression = self.finish_call(expression)
+
+        return expression
+
+    def finish_call(self, callee):
+        arguments = []
+
+        if not self.check(TokenType.RIGHT_PAREN):
+            while True:
+                arguments.append(self.expression())
+
+                if not self.match(TokenType.COMMA):
+                    break
+
+        paren = self.consume(
+            TokenType.RIGHT_PAREN, "Expected ')' after arguments."
+        )
+        return Call(callee, paren, arguments)
 
     def primary(self):
         if self.match(TokenType.FALSE):
