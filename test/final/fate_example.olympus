@@ -1,0 +1,3 @@
+forge power = 7;
+fate (power > 5) proclaim "strong";
+otherwise proclaim "weak";
